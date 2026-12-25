@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cake da Dani</title>
+<meta name="claude:search" content="Site de pedidos de bolos decorados. A pessoa escolhe o modelo, os quilos e o número de convidados e envia o pedido pronto pelo WhatsApp, com pagamento por Pix em duas partes.">
+<link href="https://fonts.googleapis.com/css2?family=Lobster+Two:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fffdfd;--card:#fff;--ink:#3b1f24;--berry:#a3285f;--on:#fff;--pink:#ffe3ec;--line:#f3dce4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#tema{display:block;margin:0 0 18px auto;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:30px;padding:8px 16px;font:700 .95rem Nunito,sans-serif;cursor:pointer}
+:root[data-tema=escuro]{color-scheme:dark;--bg:#211216;--card:#2e1a20;--ink:#fbe9ee;--berry:#f08cb0;--on:#2a0d18;--pink:#6d2d46;--line:#53323c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif}
+h1,h2{font-family:'Lobster Two',cursive;color:var(--berry);line-height:1.1;margin:0 0 12px}
+h1{font-size:clamp(2.6rem,10vw,4.8rem)}h2{font-size:2rem}
+header{background:var(--pink);text-align:center;padding:48px 20px 34px}
+.bico{height:22px;background:radial-gradient(circle at 18px 0,var(--pink) 18px,transparent 19px) 0 0/36px 22px repeat-x}
+main{max-width:760px;margin:auto;padding:20px}
+section{margin:28px 0}
+.btn{display:inline-block;background:var(--berry);color:var(--on);border:0;border-radius:40px;padding:15px 28px;font:800 1.05rem Nunito,sans-serif;text-decoration:none;cursor:pointer}
+.modelos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.modelos button{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:18px;padding:14px;font:700 1rem Nunito,sans-serif;cursor:pointer}
+.modelos button[aria-pressed=true]{border-color:var(--berry);box-shadow:0 0 0 2px var(--berry)}
+.modelos span{display:block;font-size:3.2rem}
+label{display:block;font-weight:700;margin:14px 0 5px}
+input,textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#previa{max-width:180px;border-radius:12px;margin-top:10px;display:none}
+.aviso{background:var(--pink);border-radius:12px;padding:12px 14px}
+#erro{color:var(--berry);font-weight:800;min-height:1.5em}
+:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+<button type="button" id="tema">🌙 Tema escuro</button>
+<h1>Daniela Bolos Decorados</h1>
+<p>Seu bolo do jeito que você imaginou. Faça o pedido em 1 minuto.</p>
+<a class="btn" href="#pedido">Fazer meu pedido</a>
+</header>
+<div class="bico"></div>
+<main>
+<section>
+<h2>Escolha um estilo</h2>
+<div class="modelos">
+<button type="button" aria-pressed="false" data-m="Aniversário infantil"><span>🎈</span>Aniversário infantil</button>
+<button type="button" aria-pressed="false" data-m="Aniversário adulto"><span>🎂</span>Aniversário adulto</button>
+<button type="button" aria-pressed="false" data-m="Casamento ou noivado"><span>💍</span>Casamento ou noivado</button>
+<button type="button" aria-pressed="false" data-m="Chá de bebê"><span>🍼</span>Chá de bebê</button>
+</div>
+<p><a href="https://www.instagram.com/cake_da_dani/" target="_blank" rel="noopener" style="color:var(--berry);font-weight:800">Ver os bolos no Instagram @cake_da_dani</a></p>
+</section>
+<section id="pedido">
+<h2>Seu pedido</h2>
+<label for="nome">Seu nome</label><input id="nome" autocomplete="name">
+<div class="dois">
+<div><label for="pessoas">Pessoas na festa</label><input id="pessoas" type="number" min="1" inputmode="numeric"></div>
+<div><label for="kilos">Quilos de bolo</label><input id="kilos" type="number" min="1" step="0.5" inputmode="decimal"></div>
+</div>
+<small>Sugerimos cerca de 100 g por pessoa. Você pode ajustar.</small>
+<label for="data">Data da festa</label><input id="data" type="date">
+<label for="obs">Sabor, tema e observações</label><textarea id="obs" rows="3"></textarea>
+<label for="foto">Imagem do modelo (opcional)</label><input id="foto" type="file" accept="image/*">
+<img id="previa" alt="Modelo escolhido">
+<p class="aviso">Pagamento por Pix: 50% para confirmar e 50% na entrega. Se escolheu uma imagem, anexe a foto na conversa do WhatsApp depois de enviar o texto.</p>
+<p id="erro" role="alert"></p>
+<a class="btn" id="enviar" target="_blank" rel="noopener" href="https://wa.me/5581993793323">Enviar pedido no WhatsApp</a>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let modelo='',manual=false;
+function tema(t){document.documentElement.dataset.tema=t;$('tema').textContent=t==='escuro'?'☀️ Tema claro':'🌙 Tema escuro'}
+let salvo='claro';try{salvo=localStorage.getItem('tema')||'claro'}catch(e){}
+tema(salvo);
+$('tema').onclick=()=>{const t=document.documentElement.dataset.tema==='escuro'?'claro':'escuro';tema(t);try{localStorage.setItem('tema',t)}catch(e){}};
+function link(){
+ const d=$('data').value.split('-').reverse().join('/');
+ const t=['Olá, Daniela! Quero fazer um pedido de bolo 🎂','',
+ 'Nome: '+$('nome').value.trim(),'Estilo: '+(modelo||'a combinar'),'Quilos: '+$('kilos').value+' kg',
+ 'Pessoas na festa: '+$('pessoas').value,'Data da festa: '+d,'Observações: '+($('obs').value.trim()||'nenhuma'),
+ $('foto').files.length?'Vou anexar a imagem do modelo aqui na conversa.':'','',
+ 'Pode me informar o valor e a chave Pix para eu pagar os 50% iniciais? Os outros 50% pago na entrega.'];
+ $('enviar').href='https://wa.me/5581993793323?text='+encodeURIComponent(t.join('\n'));
+}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+ modelo=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));link()});
+$('pessoas').oninput=()=>{if(!manual&&$('pessoas').value>0)$('kilos').value=Math.max(1,Math.ceil($('pessoas').value/5)/2);link()};
+$('kilos').oninput=()=>{manual=$('kilos').value!=='';link()};
+['nome','data','obs'].forEach(i=>$(i).oninput=link);
+$('foto').onchange=()=>{const f=$('foto').files[0];$('previa').style.display=f?'block':'none';if(f)$('previa').src=URL.createObjectURL(f);link()};
+$('enviar').onclick=e=>{
+ const falta=[['nome','seu nome'],['pessoas','o número de pessoas'],['kilos','os quilos'],['data','a data']].find(c=>!($(c[0]).value.trim()));
+ if(falta){e.preventDefault();$('erro').textContent='Preencha '+falta[1]+' para enviar.';$(falta[0]).focus()}
+ else{$('erro').textContent='';link()}};
+</script>
+</body>
+</html>
